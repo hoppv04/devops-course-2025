@@ -60,8 +60,6 @@ function App() {
     fetchTasks();
   };
 
-  // let sangam = 'unused variable here';
-
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
@@ -84,9 +82,9 @@ function App() {
 
       {/* Main Content */}
       <main className="max-w-4xl mx-auto px-4 py-8">
-        {loading ? (
-          <LoadingSpinner />
-        ) : error ? (
+        {loading && <LoadingSpinner />}
+
+        {!loading && error && (
           <div className="text-center py-12">
             <div className="bg-red-50 border border-red-200 rounded-lg p-6 max-w-md mx-auto">
               <div className="text-red-600 mb-4">
@@ -114,9 +112,9 @@ function App() {
               </button>
             </div>
           </div>
-        ) : (
-          <TaskList tasks={tasks} onDeleteTask={handleDeleteTask} />
         )}
+
+        {!loading && !error && <TaskList tasks={tasks} onDeleteTask={handleDeleteTask} />}
       </main>
 
       {/* Add Task Dialog */}

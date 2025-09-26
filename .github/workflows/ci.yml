@@ -1,0 +1,80 @@
+# --------------------------------------------------------------
+# GitHub Actions build-and-lint
+# This workflow runs automatically on every push or pull request.
+# It installs dependencies, run lint checks, builds the project,
+# and run tests to ensure code quality and stability.
+# --------------------------------------------------------------
+
+name: build-and-lint
+
+# --------------------------------------------------------------
+# Triggers: when the workflow should run
+# - "push": runs when someone pushes code to the repository
+# - "pull": runs when a pull request it opened/updated
+# --------------------------------------------------------------
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+# --------------------------------------------------------------
+# Jobs: each job is like a stage in the pipeline
+# In this example, we only have one job called "build-and-lint"
+# --------------------------------------------------------------
+jobs:
+  build-and-lint:
+    # ----------------------------------------------------------
+    # Runs on the latest Ubuntu VM provided by GitHub
+    # You can change it to "window-latest" or "macos-latest"
+    # ----------------------------------------------------------
+    runs-on: ubuntu-latest
+
+    # ----------------------------------------------------------
+    # Steps: instructions that will run one by one
+    # ----------------------------------------------------------
+    steps:
+      # Step 1: Checkout out the repository
+      # Makes the source code available inside the runner VM
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      # Step 2: Set up Node.js
+      # This ensures the correct Node.js version installed
+      - name: Setup Node
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20
+
+      # Step 3: Install backend dependencies
+      # "npm ci" is preferred for CI because it installs
+      # exactly what is in package-lock.json, ensuring
+      # reproducibility
+      - name: Install backend dependencies
+        working-directory: server
+        run: npm ci
+
+      # Step 4: Run ESLint and Prettier checks on backend
+      # Helps maintain code quality and consistent formatting
+      - name: Lint backend
+        working-directory: server
+        run: npm run lint -- --max-warnings=0
+
+      # Step 4: Install frontend dependencies
+      - name: Install frontend dependencies
+        working-directory: client
+        run: npm ci
+
+      # Step 5: Run ESLint and Prettier checks on frontend
+      - name: Lint frontend
+        working-directory: client
+        run: npm run lint -- --max-warnings=0
+
+      # Step 6: Build the backend
+      # This ensures the code compiles successfully before tests
+      - name: Build backend image
+        run: docker build -t backend ./server
+
+      # Step 7: Build the frontend
+      - name: Build frontend image
+        run: docker build -t frontend ./client

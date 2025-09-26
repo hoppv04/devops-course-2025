@@ -1,0 +1,31 @@
+services:
+  backend:
+    # Build backend image from the ./server folder (Docker file inside)
+    build: ./server
+    # Name of the backend container
+    container_name: backend
+    # Always restart if container stops
+    restart: always
+    # Load environment variables from .env file inside ./server
+    env_file:
+      - ./server/.env
+    # Map host port 5000 -> container port 5000
+    ports:
+      - "5000:5000"
+
+  frontend:
+    # Build frontend image from the ./client folder (Dockerfile inside)
+    build: ./client
+    # Name of the frontend container
+    container_name: frontend
+    # Always restart if container stops
+    restart: always
+    # Load environment variables from .env file inside ./client
+    env_file:
+      - ./client/.env
+    # Map host port 5173 -> container port 5173
+    ports:
+      - "5173:5173"
+    # Ensure backend service starts before frontend
+    depends_on:
+      - backend
